@@ -23,9 +23,17 @@ const css=`
 .race .rBlack{color:var(--cream);background:var(--coal)}
 .race .rBlack h2,.race .rBlack .rLabel{color:var(--lime)}
 .race .rPage button{font:inherit;font-weight:700;font-size:25px;cursor:pointer;padding:17px 23px;background:transparent;color:inherit;border:2px solid currentColor;border-radius:0}
-.race .rPage button:hover,.race .rPage button[aria-pressed="true"]{color:var(--lime);background:var(--coal);border-color:var(--coal)}
-.race .rBlack button:hover,.race .rBlack button[aria-pressed="true"]{color:var(--coal);background:var(--lime);border-color:var(--lime)}
-.race .rPage button:focus-visible{outline:3px solid currentColor;outline-offset:5px}
+.race .rPage button[aria-pressed="true"]{color:var(--lime);background:var(--coal);border-color:var(--coal)}
+.race .rBlack button[aria-pressed="true"]{color:var(--coal);background:var(--lime);border-color:var(--lime)}
+.race .rPage button:hover{outline:2px dashed var(--coal);outline-offset:4px}
+.race .rPage button:focus-visible{outline:4px solid var(--coal);outline-offset:5px}
+.race .rBlack button:is(:hover,:focus-visible){outline-color:var(--lime)}
+.race [data-spot]{cursor:pointer}
+.race [data-spot]:hover>circle{stroke:var(--lime);stroke-width:4}
+.race [data-spot].wrong>circle{fill:#a9320b;stroke:#ffb08c;stroke-dasharray:none}
+.race [data-spot] .placed,.race [data-spot].correct>text{display:none}
+.race [data-spot].correct .placed{display:block}
+.race [data-spot].correct>circle{stroke:var(--lime);stroke-dasharray:none}
 .race .rCover .rPhoto{position:absolute;top:0;right:0;width:801px;height:100%;clip-path:polygon(25.15% 0,100% 0,100% 100%,0 100%);object-position:25% center}
 .race .rCover .rLabel{position:absolute;top:62px;left:70px}
 .race .rCover h1{position:absolute;top:159px;left:74px;font-size:184px;line-height:1.025;letter-spacing:-.035em;transform:skewX(-12deg);-webkit-text-stroke:2px currentColor}
@@ -41,6 +49,7 @@ const css=`
 .race .rRider,.race .rWind{transition:transform .44s cubic-bezier(.2,.72,.27,1)}
 @keyframes raceWind{to{stroke-dashoffset:-72}}
 @media(prefers-reduced-motion:reduce){.race .rFlow{animation:none}.race .rRider,.race .rWind{transition:none}}
+.race .rTest .rBtns button{padding-inline:15px}
 .race .rTest article{position:absolute;left:705px;top:219px;width:509px}
 .race .rTest article .rLabel{display:block;margin-top:41px}
 .race .rBtns{display:flex;gap:12px;margin-top:19px}
@@ -85,8 +94,8 @@ function board(en,wind,mode='wind'){
     <path d="M${roadLeft-8} 0v418M${roadRight+8} 0v418" stroke="#a4a79f" stroke-dasharray="10 9" stroke-width="1"/>
     <path d="M49 251V152M34 170L49 151L64 170" stroke="#fff" fill="none" stroke-width="4"/>
     ${arrow(wind)}
-    ${test?`${rider(300,130,1,true)}${[-1,1].map((s,i)=>`<g><circle cx="${300+s*86}" cy="266" r="31" stroke="white" stroke-dasharray="5 5" fill="none" stroke-width="2"/>
-    <text x="${300+s*86}" y="278" fill="white" font-size="34" font-weight="800" text-anchor="middle">${i?'B':'A'}</text></g>`).join('')}`:
+    ${test?`${rider(300,130,1,true)}${[-1,1].map((s,i)=>`<g data-spot="${i}" data-interactive><circle cx="${300+s*86}" cy="266" r="42" stroke="white" stroke-dasharray="5 5" fill="transparent" stroke-width="2"/>
+    <text x="${300+s*86}" y="278" fill="white" font-size="34" font-weight="800" text-anchor="middle">${i?'B':'A'}</text>${i?'':'<g class="placed">'+rider(214,266,2,true)+'</g>'}</g>`).join('')}`:
       pts.map(([x,y],i)=>rider(x,y,i+1,last?i===2:i===0,last&&i===3)).join('')}
     ${last?`<g stroke="#fb8054" fill="none" stroke-width="4"><path stroke-dasharray="8 7" d="M343 293l72 83"/><path d="M406 366l22 22m0-22l-22 22"/></g>`:''}
     <text x="300" y="451" text-anchor="middle" fill="white" font-size="20">${en?'Riders face up. The green arrows show the wind.':'車手往上騎，綠色箭頭表示來風方向。'}</text>
@@ -131,7 +140,7 @@ export default {
       html:en=>page(en,'rTest',`<h2>${en?'The wind shifts the sheltered spot':'風向一變，擋風的位置也跟著變'}</h2>
         ${board(en,1)}<article><p class="rAnswer" aria-live="polite">${direction(en,1)}</p>
         <span class="rLabel">${en?'Wind from':'切換來風方向'}</span><div class="rBtns">
-        ${button(1,en?'Left':'左前方',true)}${button(0,en?'Ahead':'正前方')}${button(-1,en?'Right':'右前方')}</div>
+        ${button(1,en?'Front left':'左前方',true)}${button(0,en?'Ahead':'正前方')}${button(-1,en?'Front right':'右前方')}</div>
         <p class="rCaption">${en?'Race diagram. Spacing is illustrative.':'此為賽事隊形示意，車距未按比例。'}</p></article>`),
       mount(el,en){
         return toggle(el,w=>{
@@ -167,12 +176,18 @@ export default {
     {
       html:en=>page(en,'rQuiz rBlack',`<h2>${en?'Which spot gives rider 2 more shelter?':'換你判斷，2 號在哪裡較能避風？'}</h2>
         ${board(en,-1,'quiz')}<article><p>${en?'The wind now comes from the right. Where can rider 2 put the leader between them and the wind?':'風改從右前方吹來。2 號要排在哪一側，才能讓 1 號替他擋風？'}</p>
-        <div class="rBtns">${button(0,en?'A / Left':'A　左後方')}${button(1,en?'B / Right':'B　右後方')}</div>
+        <div class="rBtns">${button(0,en?'A / Rear left':'A　左後方')}${button(1,en?'B / Rear right':'B　右後方')}</div>
         <p class="rFeedback" aria-live="polite">${en?'Use the diagram to choose A or B.':'依照圖中的位置，選 A 或 B。'}</p></article>`),
       mount(el,en){
-        return toggle(el,b=>{
+        const spots=[...el.querySelectorAll('[data-spot]')]
+        const controls=el.querySelectorAll('button[data-value]')
+        spots.forEach((spot,i)=>spot.onclick=()=>controls[i].click())
+        const stop=toggle(el,b=>{
+          spots[0].classList.toggle('correct',b===0)
+          spots[1].classList.toggle('wrong',b===1)
           el.querySelector('.rFeedback').textContent=b?(en?'B is on the side the wind comes from. Follow the green arrows past rider 1 and try again.':'B 在迎風側。順著綠色箭頭，想像風經過 1 號後會往哪裡吹，再試一次。'):(en?'A is correct. Rider 1 blocks some of the wind reaching the spot behind and to the left.':'答對了。風從右前方吹向左後方，1 號能替位於 A 的車手擋掉一部分風。')
         })
+        return ()=>{stop();spots.forEach(spot=>spot.onclick=null)}
       },
       note:['請學員先用手指出答案，再按下選項。答對後把條件反過來，追問「如果 B 是避風處，風從哪邊吹來？」','Ask learners to point before choosing. Reverse the problem after a correct answer. Which direction would the wind come from if B were sheltered?'],
       sources:[coaching]

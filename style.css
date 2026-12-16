@@ -193,3 +193,28 @@ aside svg{width:13px;height:13px}
 @media(prefers-reduced-motion:reduce){*,*:before,*:after{scroll-behavior:auto!important;transition:none!important;animation-duration:.001ms!important;animation-iteration-count:1!important}}
 
 :lang(en) .intro h1{letter-spacing:-.058em;word-spacing:.075em;-webkit-text-stroke:0} .stage .slide{animation-duration:.19s} @media(max-width:380px){.control .notesBtn svg,.control .notesBtn i{display:none}.viewerBtns{gap:0}.viewerHead{padding-inline:7px}}
+#viewer:not(.noted) aside,.reader{display:none}
+@media(max-width:760px) and (orientation:portrait){
+ #viewer .reader{display:block;line-height:1.65;font-size:17px;overflow-wrap:anywhere;padding:0 0 18px;margin:0 0 20px;border-bottom:1px solid #ffffff38}
+ .reader h4{font-size:21px;line-height:1.4;margin:6px 0 12px}
+ .reader :is(p,div,li)+:is(p,div,li),.reader span+div{margin-top:10px}
+ .reader span+span,.reader strong+span,.reader span+strong,.reader b+span{margin-left:.45em}
+ .reader p{line-height:1.65}
+ .reader strong,.reader b{margin-right:.3em}
+ .reader table{width:100%;font-size:15px;border-collapse:collapse}
+ .reader td,.reader th{border-bottom:1px solid #ffffff44;padding:6px 3px;text-align:left}
+ #viewer .reader button,.reader input{display:block;min-height:46px;width:100%;margin:10px 0;font:inherit;font-weight:650;text-align:center;line-height:1.38;padding:10px 12px;color:white;background:#2c313b;border:1px solid #777e8d;border-radius:7px}
+ #viewer .reader button:is([aria-pressed=true],[aria-expanded=true]){background:#bdd2ff;color:#0d1732;border-color:#bdd2ff}
+ .reader input[type=range]{accent-color:#aecbff;padding:0;touch-action:pan-y}
+ .reader input[type=text]{background:#fafafa;color:#15161a;text-align:left;font-weight:500}
+ .reader [role=status],.reader [aria-live=polite]{color:#c4dbff;display:block}
+ .reader del{color:#ffb09a}.reader ins{margin-inline-start:.4em;color:#bbf4d7}
+}
+.reader .wordGroup{display:grid;grid-template-columns:1fr 1fr;gap:8px}
+.reader .wordGroup>:first-child{grid-column:1/-1;font-weight:bold;margin-top:5px}
+#viewer .reader .wordGroup button{margin:0}
+.reader:has([aria-expanded=false]) del{color:inherit;text-decoration:none}
+.reader .textLine{display:block;margin-bottom:.25em}
+.reader .valueLine{display:flex;flex-wrap:wrap;justify-content:space-between;align-items:baseline;gap:0 .5em}
+.reader .amountLine{display:flex;align-items:baseline;gap:1em;font-size:20px}
+.reader .amountLine small{font-size:16px;font-weight:500}

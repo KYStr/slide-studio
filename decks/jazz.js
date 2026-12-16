@@ -1,10 +1,10 @@
 
 const study=[['Friberg & Sundström (1997), Preferred swing ratio in jazz as a function of tempo','https://kth.diva-portal.org/smash/get/diva2%3A1246291/DATASET01.pdf']]
-const theory=[['Berklee / Swing eighth notes and straight eighth notes','https://www.youtube.com/watch?v=xYWIRQ8mkfI']]
+const theory=[['Berklee / Swing eighth notes and straight eighth notes','https://www.youtube.com/watch?v=xYWIRQ8mkfI'],['Berklee Online / Talking about grooves','https://online.berklee.edu/takenote/singers-heres-how-to-talk-to-your-band-about-grooves/']]
 const record=[['Brett Jordan / Unsplash','https://unsplash.com/photos/black-vinyl-record-on-white-background-aZVuQWEtX5Y']]
 const disc=(label='A')=>`<div class="jRecord" aria-hidden="true"><img src="assets/jazz-vinyl.webp" alt=""><span>${label}</span></div>`
 const play=(label,rhythm)=>`<button type="button" class="jPlay" data-rhythm="${rhythm}" aria-pressed="false">${label}</button>`
-const measure=(subdivision)=>`<div class="jMeasure" style="--sub:${subdivision*100}%">${[1,2,3,4].map((n,i)=>`<div><b data-tone="${2*i}">${n}</b>${subdivision?`<i data-tone="${2*i+1}">&amp;</i>`:''}</div>`).join('')}<div class="jCursor"></div></div>`
+const measure=(subdivision)=>`<div class="jMeasure" data-visual style="--sub:${subdivision*100}%">${[1,2,3,4].map((n,i)=>`<div><b data-tone="${2*i}">${n}</b>${subdivision?`<i data-tone="${2*i+1}">&amp;</i>`:''}</div>`).join('')}<div class="jCursor"></div></div>`
 const page=(title,sub,body,bottom)=>`<div class="jBody"><h2>${title}</h2><p>${sub}</p>${body}<div class="jBottom">${bottom}</div><span class="jError" role="status"></span></div>`
 
 // Short synthetic notes. Intervals are scheduled against the audio clock.
@@ -41,6 +41,8 @@ function phrase(ctx,start,beat,part,feel,band=false){
 function mount(el,en){
   const players=[...el.querySelectorAll('.jPlay')],steps=[...el.querySelectorAll('[data-tone]')]
   const cursor=el.querySelector('.jCursor'),range=el.querySelector('input')
+  const heard=new Set()
+  let attempts=0
   const shuffled=Math.random()<.5?'a':'b'
   const guess=[...el.querySelectorAll('[data-answer]')]
   let ctx=null,current=null,frame=0,seq=0
@@ -62,7 +64,7 @@ function mount(el,en){
     const ratio=kind==='live'?+range.value/100:swing?2/3:.5
     current=btn
     btn.dataset.original=btn.textContent
-    btn.textContent=en?'Stop':'停止'
+    btn.textContent=(en?'Stop':'停止')+(guess.length?' '+kind.toUpperCase():'')
     btn.setAttribute('aria-pressed','true')
     try{
       const API=window.AudioContext||window.webkitAudioContext
@@ -75,6 +77,11 @@ function mount(el,en){
         if(seq!==token||!ctx)return
         if(!el.isConnected){stop();return}
         const b=(ctx.currentTime-start)/.6
+        if(b>=1&&guess.length&&!heard.has(kind)){
+          heard.add(kind)
+          const feedback=el.querySelector('.jFeedback')
+          if(!attempts)feedback.textContent=heard.size===2?(en?'Compare the gaps. Which offbeat is later?':'比較兩段的間隔。哪段的第二個音比較晚？'):(en?'Now listen to ':'接著請聽 ')+(kind==='a'?'B':'A')
+        }
         if(b>=count){stop();return}
         if(b>=0){
           const index=Math.floor(b%4)*2+(kind!=='pulse'&&b%1>=ratio?1:0)
@@ -100,6 +107,16 @@ function mount(el,en){
     const yes=btn.dataset.answer===shuffled
     const answer=shuffled.toUpperCase()
     const reply=el.querySelector('.jFeedback')
+    if(heard.size<2){
+      const missing=['a','b'].filter(k=>!heard.has(k)).map(k=>k.toUpperCase()).join(en?' and ':' 和 ')
+      reply.textContent=en?'Listen to one full beat of '+missing+' first.':'請先聽完 '+missing+' 的第一拍，再作答。'
+      return
+    }
+    attempts++
+    if(!yes&&attempts===1){
+      reply.textContent=en?'Replay both. Which high note falls closer to the next bass note?':'再聽一次。哪一段的第二個高音，離下一個低音更近？'
+      return
+    }
     reply.textContent=en?(yes?'Correct. ':'Listen again. ')+answer+' plays its second note two thirds into each beat.':(yes?'答對了。':'再聽一次。')+answer+' 的第二個音落在這一拍走到三分之二時。'
   })
   const hidden=()=>{if(document.hidden)stop()}
@@ -177,7 +194,7 @@ export default {
    sources:theory.concat(study),mount
   },
   {
-   html:en=>page(en?'How late should the offbeat fall?':'第二個音可以再晚多少？',en?'Move the slider, then press play. The percentage shows how much of each beat passes before the second note.':'先拖滑桿，再按試聽。百分比代表一拍走了多少，第二個音才響起。',measure(.6),play(en?'Listen':'試聽','live')+`<label class="jFader"><span>50%</span><input type="range" aria-label="${en?'Offbeat position as a percentage of one beat':'第二個音在一拍內的位置百分比'}" min="50" max="75" step="1" value="60"><span>75%</span><span class="jRead">60%</span></label>`),
+   html:en=>page(en?'How late should the offbeat fall?':'第二個音可以再晚多少？',en?'Move the slider, then press play. The percentage shows how much of each beat passes before the second note.':'先拖滑桿，再按試聽。百分比代表一拍走了多少，第二個音才響起。',measure(.6),play(en?'Listen':'試聽','live')+`<label class="jFader"><span data-visual>50%</span><input type="range" aria-label="${en?'Offbeat position as a percentage of one beat':'第二個音在一拍內的位置百分比'}" min="50" max="75" step="1" value="60"><span data-visual>75%</span><span aria-live="polite" class="jRead">60%</span></label>`),
    note:['分別聽 50%、60% 和 75%，請學員描述最喜歡哪個位置。Friberg 與 Sundström 分析四位爵士鼓手的錄音，發現長短比例會隨曲速與演奏者而變。','Compare 50%, 60% and 75%. Ask which feels best. Friberg and Sundström studied recordings of four jazz drummers and found variation across tempos and performers.'],
    sources:study,mount
   },
@@ -187,7 +204,7 @@ export default {
    mount
   },
   {
-   html:en=>`<div class="jLast">${disc('B')}${page(en?'Play with the trio':'和三重奏合拍',en?'Tap with the bass for two bars. For the next two, sing “and” with the melody between the beats.':'前兩小節，跟著低音拍膝蓋。後兩小節，手繼續打拍子，嘴巴跟著旋律唱出拍子之間的「和」。','',play(en?'Play trio':'播放合奏','band')+`<span>${en?'Four bars at 100 BPM':'四小節，速度 100 BPM'}</span>`)}</div>`,
+   html:en=>`<div class="jLast">${disc('B')}${page(en?'Play with the trio':'和三重奏合拍',en?'Tap with the bass for two bars. Keep tapping for two more bars and sing “and” between beats.':'前兩小節，跟著低音拍膝蓋。後兩小節，手繼續打拍子，嘴巴跟著旋律唱出拍子之間的「和」。','',play(en?'Play trio':'播放合奏','band')+`<span>${en?'Four bars at 100 BPM':'四小節，速度 100 BPM'}</span>`)}</div>`,
    note:['這段原創旋律加入和弦伴奏。重播時，請學員換個角色，用手只拍第二個音。最後關掉聲音，試著互相示範平分與搖擺的差別。','The original melody now has chord accompaniment. On the second pass tap only the offbeats. Turn off the sound and demonstrate straight and swung timing to a partner.'],
    sources:record,mount
   }

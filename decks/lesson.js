@@ -1,6 +1,6 @@
 
 const draft = en => en
-  ? 'Our book club meets this Saturday at 2 pm in Room 203. We’ll start with an introduction to the author and then discuss the book in small groups. We have 20 seats. Please fill out the form on the staff portal by Friday at noon. Bring your book and a pen.'
+  ? 'Our book club meets this Saturday at 2 pm in Room 203. We’ll start with an introduction to the author and then discuss our favorite passages in small groups. We have 20 seats. Please fill out the form on the staff portal by Friday at noon. Bring your book and a pen.'
   : '本週六下午兩點，公司讀書會將在 203 會議室舉行。活動先由主持人介紹作者，再分組討論各自喜歡的段落。這次開放 20 個名額，請在週五中午前到員工入口網站填表報名。參加的同事請記得帶書和筆。'
 const heading = en => en ? 'Book club announcement' : '讀書會活動說明'
 const improved = en => en ? 'Sign up by noon on Friday' : '週五中午前，報名讀書會'
@@ -31,12 +31,15 @@ function mountPrompt(el,en){
      const field=document.createElement('textarea')
      field.style.cssText='position:absolute;inset:28px;width:calc(100% - 56px);height:calc(100% - 56px);font:26px/1.45 sans-serif;background:white;color:#111;z-index:10;padding:32px'
      field.readOnly=true;field.value=ask;field.setAttribute('aria-label',en?'Copy text, then press Escape':'複製文字後按 Esc 關閉')
-     field.onblur=()=>field.remove();field.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape')field.blur()}
+     field.onblur=()=>field.remove();field.onkeydown=e=>{e.stopPropagation();if(e.key==='Escape'){e.preventDefault();field.blur();btn.focus()}}
      el.append(field);field.select();field.focus()
    }
  }
  const check=el.querySelector('.lReveal')
- if(check)check.onclick=()=>{el.querySelector('.lError').toggleAttribute('data-revealed');const show=el.querySelector('.lError').hasAttribute('data-revealed');check.textContent=show?(en?'Hide answer':'收起答案'):(en?'Check source':'對照原文');check.setAttribute('aria-expanded',String(show))}
+ if(check)check.onclick=()=>{el.querySelector('.lError').toggleAttribute('data-revealed');const show=el.querySelector('.lError').hasAttribute('data-revealed');check.textContent=show?(en?'Hide answer':'收起答案'):(en?'Check source':'對照原文');check.setAttribute('aria-expanded',String(show))
+   const comment=el.querySelector('.lComment')
+   comment.dataset.hint??=comment.textContent
+   comment.textContent=show?(en?'“Please fill out the form on the staff portal by Friday at noon.”':'原文「請在週五中午前到員工入口網站填表報名。」'):comment.dataset.hint}
  return ()=>{btn.onclick=null;if(check)check.onclick=null}
 }
 
@@ -91,6 +94,8 @@ const lesson = {
  .lesson .lExercise p{font-size:36px;margin-top:48px;line-height:1.57;max-width:1114px;letter-spacing:-.02em}
  .lesson .lExercise .lTask{position:absolute;bottom:65px;left:73px;right:73px;font-size:31px;font-weight:700}
 
+ .lesson .lBlind{font-size:53px;line-height:1.32;margin-top:48px;max-width:1100px;overflow-wrap:anywhere;color:#ffdf75}
+ .lesson .lTry .lBtn{margin-left:auto}
  .lesson .lTry{display:flex;gap:16px;align-items:center;margin-top:24px}
  .lesson .lTry input{font:600 33px/1.2 Arial,"Noto Sans TC","Microsoft JhengHei",sans-serif;background:white;color:#171715;letter-spacing:-.02em;border:0;border-radius:0;height:86px;min-width:0;flex:1;padding:0 20px}
  .lesson .lTry input:focus-visible{outline:4px solid #ffcb41;outline-offset:4px}
@@ -133,7 +138,7 @@ const lesson = {
   },
 
   {
-   html:en=>page(en?'Check both dates in the AI draft':'用原公告核對 ChatGPT 草稿',`${promptBox(0,en)}<div class="lSample"><span class="lExample">${en?'Practice draft with a deliberate error':'練習用草稿，內含一處錯誤'}</span><div class="lError">${en?'Sign up by <del>Saturday noon</del><ins>Friday noon</ins>.<br>We meet Saturday at 2 pm.':'請在<del>週六中午</del><ins>週五中午</ins>前報名。<br>本週六下午兩點開讀書會。'}</div><button type="button" class="lBtn lReveal" aria-expanded="false">${en?'Check source':'對照原文'}</button></div><div class="lComment">${en?'Compare each date with its source sentence before using the draft.':'把報名和開會分兩行核對。每個時間都要能在公告中找到原句。'}</div>`),
+   html:en=>page(en?'Check both dates in the AI draft':'用原公告核對 ChatGPT 草稿',`${promptBox(0,en)}<div class="lSample"><span class="lExample">${en?'Practice draft with a deliberate error':'練習用草稿，內含一處錯誤'}</span><div class="lError">${en?'Sign up by <del>Saturday noon</del><ins>Friday noon</ins>.<br>We meet Saturday at 2 pm.':'請在<del>週六中午</del><ins>週五中午</ins>前報名。<br>本週六下午兩點開讀書會。'}</div><button type="button" class="lBtn lReveal" aria-expanded="false">${en?'Check source':'對照原文'}</button></div><div class="lComment" role="status">${en?'Compare each date with its source sentence before using the draft.':'把報名和開會分兩行核對。每個時間都要能在公告中找到原句。'}</div>`),
    note:['複製提示詞和範例公告，貼到 ChatGPT。實際回覆可能不同，這裡刻意放入錯誤讓大家練習。按「對照原文」後，請學員回到上一頁指出原句。','Paste the prompt and sample notice into ChatGPT. Results will vary. This exercise deliberately changes a date. Reveal the correction and ask learners to locate the original phrase on the previous slide.'],
    mount:mountPrompt
   },
@@ -150,7 +155,7 @@ const lesson = {
   {
    html:en=>page(en?'Rewrite the title in PowerPoint':'在 PowerPoint 重寫標題',`<div class="lStep" style="margin-top:78px"><span>${en?'Topic':'原標題'}</span><strong><del>${heading(en)}</del></strong></div><div class="lStep"><span>${en?'Action':'加上動作'}</span><strong><em>${en?'Sign up':'報名'}</em>${en?' for book club':'讀書會'}</strong></div><div class="lStep lStepFinal"><span>${en?'Deadline':'補上期限'}</span><strong>${en?'Sign up <em>by noon on Friday</em>':'<em>週五中午前</em>，報名讀書會'}</strong></div><div class="lComment">${en?'Select both text boxes. In the Arrange group, choose Align and then Align Left.':'選取標題與說明文字方塊，在「排列」裡點「對齊」，再選「靠左對齊」。'}</div>`),
    sources:[['Microsoft Support / Align or arrange objects','https://support.microsoft.com/en-us/office/graphics-visuals/align-or-arrange-objects']],
-   note:['示範在簡報軟體裡直接改寫標題框。先問「聽眾要做什麼」，再問「晚到什麼時候就來不及」。多餘的活動流程移到備忘稿或行前信。','Edit the title box live. Ask what readers need to do, then ask how late is too late. Move the agenda to speaker notes or a welcome email.']
+   note:['示範在簡報軟體裡直接改寫標題框。先問「聽眾要做什麼」，再問「晚到什麼時候就來不及」。下一頁會把「讀書會招募」獨立放在上方。多餘的活動流程移到備忘稿或行前信。','Edit the title box live. Ask what readers need to do, then ask how late is too late. The next slide puts “Book club” above the headline. Move the agenda to speaker notes or a welcome email.']
   },
   {
    html:en=>`<div class="lX"><h2>${en?'Book club':'讀書會招募'}</h2><button class="lBtn" type="button">${en?'View original':'看原稿'}</button><div class="lNew"><h3>${improved(en)}</h3><p><b>${en?'Use the sign-up form on the staff portal.':'請到員工入口網站填寫報名表'}</b>${en?'Saturday at 2 pm, Room 203. We have 20 seats.':'週六下午兩點在 203 會議室舉行，限額 20 人。'}</p></div><div class="lOld" hidden><h3>${heading(en)}</h3><p>${draft(en)}</p></div></div>`,
@@ -166,17 +171,21 @@ const lesson = {
    mount:mountPrompt
   },
   {
-   html:en=>page(en?'Try rewriting a room change notice':'換你改稿，新人培訓換教室',`<p>${en?'New hires usually train in Room 101. Our team is fixing the projector there, so this Friday’s session moves to Room 305. We still start at 3 pm. The company turns five this year.':'新人培訓平常在 101 教室上課。因為投影機維修，本週五的課改到 305 教室，下午三點照常開始。今年剛好是公司成立五週年。'}</p><div class="lTask"><span role="status">${en?'Write a headline in 30 seconds, then hide the notice.':'限時 30 秒。寫一個標題，讓新人不會走錯教室。'}</span><div class="lTry"><input type="text" maxlength="${en?52:25}" autocomplete="off" aria-label="${en?'Your headline':'練習標題'}" placeholder="${en?'Type your headline':'在這裡寫下你的標題'}"><button type="button" class="lBtn" aria-pressed="false">${en?'Hide notice':'遮住公告'}</button></div></div>`,'lExercise'),
+   html:en=>page(en?'Try rewriting a room change notice':'換你改稿，新人培訓換教室',`<p>${en?'New hires usually train in Room 101. Our team is fixing the projector there, so this Friday’s session moves to Room 305. We still start at 3 pm. The company turns five this year.':'新人培訓平常在 101 教室上課。因為投影機維修，本週五的課改到 305 教室，下午三點照常開始。今年剛好是公司成立五週年。'}</p><div class="lBlind" hidden></div><div class="lTask"><span role="status">${en?'Write a headline in 30 seconds, then hide the notice.':'限時 30 秒。寫一個標題，讓新人不會走錯教室。'}</span><div class="lTry"><input type="text" maxlength="${en?52:25}" autocomplete="off" aria-label="${en?'Your headline':'練習標題'}" placeholder="${en?'Type your headline':'在這裡寫下你的標題'}"><button type="button" class="lBtn" aria-pressed="false">${en?'Hide notice':'遮住公告'}</button></div></div>`,'lExercise'),
    mount(el,en){
      const input=el.querySelector('.lTry input'),btn=el.querySelector('.lTry button'),notice=el.querySelector('.lExercise p'),task=el.querySelector('.lTask span')
-     const original=task.textContent
+     const original=task.textContent,headline=el.querySelector('.lBlind')
      input.value=practiceTitles[+en]
-     input.oninput=()=>{practiceTitles[+en]=input.value}
-     input.onkeydown=e=>{if(e.key==='Escape'){input.blur()}e.stopPropagation()}
+     input.oninput=()=>{practiceTitles[+en]=input.value;task.textContent=original}
+     input.onkeydown=e=>{if(e.key==='Escape'){e.preventDefault();input.blur()}else if(e.key==='Enter'&&!e.isComposing){e.preventDefault();btn.click()}e.stopPropagation()}
      btn.onclick=()=>{
-       if(!input.value.trim()){input.focus();return}
+       if(!input.value.trim()){task.textContent=en?'Write a headline before hiding the notice.':'請先寫下標題，再遮住公告。';input.focus();return}
        const hide=!notice.hidden
        notice.hidden=hide
+       input.hidden=hide
+       headline.hidden=!hide
+       headline.textContent=hide?input.value.trim():''
+       if(hide)btn.focus({preventScroll:true})
        btn.setAttribute('aria-pressed',String(hide))
        btn.textContent=hide?(en?'Show notice':'顯示公告'):(en?'Hide notice':'遮住公告')
        task.textContent=hide?(en?'Ask a partner to name the day and room from your headline.':'只看這一句，請搭檔說出星期幾、哪間教室。'):original
@@ -186,7 +195,7 @@ const lesson = {
    note:['讓學員兩人一組，各自寫一句標題再互換。讀者只看對方的標題，直接說出星期幾、要去哪一間教室。','Allow 30 seconds for writing. In pairs, swap headlines and ask your partner to identify the day and room from the headline alone.']
   },
   {
-   html:en=>page(en?'Can you find the right room?':'只讀標題，新人找得到教室嗎？',`<p>${en?'Here is one possible edit.':'其中一種改法'}</p><div class="lPoster"><strong>${en?'Friday’s training shifts to 305':'本週五新人培訓改到 305 教室'}</strong><p>${en?'We still start at 3 pm. The projector in Room 101 needs repair.':'下午三點照常開始，原教室 101 正在維修投影機。'}</p></div><div class="lComment">${en?'Cover the details. Can your partner name the day and room?':'遮住內文，請同事說出星期幾和地點。若有人答錯，就再改一次標題。'}</div>`,'lFinal'),
+   html:en=>page(en?'Can you find the right room?':'只讀標題，新人找得到教室嗎？',`<p>${en?'Here is one possible edit.':'其中一種改法'}</p><div class="lPoster"><strong>${en?'Friday training moves to Room 305':'本週五新人培訓改到 305 教室'}</strong><p>${en?'We still start at 3 pm. The projector in Room 101 needs repair.':'下午三點照常開始，原教室 101 正在維修投影機。'}</p></div><div class="lComment">${en?'Cover the details. Can your partner name the day and room?':'遮住內文，請同事說出星期幾和地點。若有人答錯，就再改一次標題。'}</div>`,'lFinal'),
    note:['接受任何能說清楚星期五和 305 教室的版本。五週年消息留給另一張投影片。最後請每人拿出自己的投影片，圈出唯一想讓觀眾記住的那句話。','Accept any version that identifies Friday and Room 305. Save the anniversary for another slide. Close by asking everyone to circle the one sentence they want people to remember on their own slide.']
   }
  ]

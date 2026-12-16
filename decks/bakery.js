@@ -68,11 +68,11 @@ export default {
  slides:[
  {
    html:en=>`<img class="bPhoto" src="assets/bakery-1747459707225-65744d0ae6be.webp" alt="${en?'Butter croissants on a baking tray':'烤盤上剛出爐的原味可頌'}"><div class="bIntro"><span>${en?'A BAKERY CASE STUDY':'麵包店經營模擬'}</span><h1>${en?'<em>The last<br>tray</em>':'最後一盤<br>烤什麼？'}</h1><p>${en?'Which pastry gets the final slot?':'打烊前，三款麵包只能再烤一款。'}</p></div>`,
-   note:['先請聽眾憑直覺選一個品項。這是一家虛構的小店，三款麵包的價格、銷量與成本均為教學假設。','Ask the group to make a first choice before seeing the figures. This is a fictional shop. All prices, volumes and costs are teaching assumptions.'],
+   note:['原味可頌、杏仁可頌、鹽奶油捲，最後一盤你選哪一種？請大家先憑直覺投票。這是一家虛構的小店，三款麵包的價格、銷量與成本均為教學假設。','Take a vote before showing the figures. Plain croissants, almond croissants or salted butter rolls? This is a fictional shop. All prices, volumes and costs are teaching assumptions.'],
    sources:[['arh Lee / Unsplash','https://unsplash.com/photos/freshly-baked-croissants-sit-on-a-tray-7Yl_Qhxfgok']]
  },
  {
-   html:en=>body(en?'One tray holds ten pastries':'最後一盤固定烤 10 個',en?'Each batch uses the same oven time. The figures are estimates for this evening in NT$.':'三款麵包占用烤箱的時間相同。以下為今晚的模擬數據，金額以新台幣計。',`<table><thead><tr>${(en?['Pastry','Price each','Cost per item baked','Expected sales']:['品項','單價（元）','每個變動成本（元）','預估售出（個）']).map(v=>`<th>${v}</th>`).join('')}</tr></thead><tbody>${row.map(d=>`<tr><td>${d.name[+en]}</td><td>${d.price}</td><td>${d.cost}</td><td>${d.qty}</td></tr>`).join('')}</tbody></table>`,en?'All ten pastries incur costs. Unsold items earn nothing.':'每個出爐的麵包都要付成本，打烊後剩下的麵包沒有收入。'),
+   html:en=>body(en?'One tray holds ten pastries':'最後一盤固定烤 10 個',en?'Each batch uses the same oven time. The figures are estimates for this evening in NT$.':'三款麵包占用烤箱的時間相同。以下為今晚的模擬數據，金額以新台幣計。',`<table><thead><tr>${(en?['Pastry','Price each','Cost per item baked','Units sold (est.)']:['品項','單價（元）','每個變動成本（元）','預估售出（個）']).map(v=>`<th>${v}</th>`).join('')}</tr></thead><tbody>${row.map(d=>`<tr><td>${d.name[+en]}</td><td>${d.price}</td><td>${d.cost}</td><td>${d.qty}</td></tr>`).join('')}</tbody></table>`,en?'All ten pastries incur costs. Unsold items earn nothing.':'每個出爐的麵包都要付成本，打烊後剩下的麵包沒有收入。'),
    note:['讓聽眾先找出哪款單價最高、哪款能賣完。假設變動成本包含隨產量增加的所有支出，當班薪資和租金固定。','Ask which pastry commands the highest price and which will sell out. Unit cost covers all costs that vary with production. Scheduled wages and rent are fixed.']
  },
  {
@@ -81,11 +81,11 @@ export default {
  },
  {
    html:en=>`<div class="bMath"><h2>${en?'Three unsold pastries still cost money':'有 3 個沒賣掉，仍要算進整盤成本'}</h2><p>${en?'For almond croissants, subtract the cost of all ten from sales of seven.':'每個杏仁可頌的變動成本是 44 元。烤了 10 個，整盤就要 440 元。'}</p><div class="bEquation"><b>665<small>${en?'Revenue, NT$95 × 7':'營收，95 元 × 7 個'}</small></b><span>−</span><b>440<small>${en?'Cost, NT$44 × 10':'成本，44 元 × 10 個'}</small></b><span>=</span><b style="color:#ffcc88">225<small>${en?'Contribution in NT$':'整盤貢獻，元'}</small></b></div><div class="bFoot">${en?'The remaining NT$225 helps cover fixed costs such as rent.':'這 225 元可以用來支付租金等固定成本。'}</div></div>`,
-   note:['少算 3 個的成本會多估 132 元，甚至改變最後的選擇。請聽眾試算其他兩款。','Ignoring three unsold items overstates contribution by NT$132, enough to reverse the ranking. Have the group calculate the other two options.']
+   note:['請大家試算其他兩款。如果只漏算 3 個沒賣掉的杏仁可頌，會把這盤貢獻高估 132 元，誤以為它能留下 357 元，超過原味的 350 元。','Calculate the other two trays. If we omit only the three unsold almond croissants, we overstate contribution by NT$132. The apparent NT$357 would beat the correctly costed plain tray at NT$350.']
  },
  {
    html:en=>body(en?'Plain croissants leave the most per tray':'算入成本後，原味可頌每盤留下最多',en?'Contribution per tray in NT$ equals sales less variable costs for ten pastries.':'每盤貢獻（元）等於預估營收減去整盤的變動成本。',bars(en,true),en?'Plain croissants leave NT$350, just NT$30 more than the rolls.':'原味可頌這一盤留下 350 元，只比鹽奶油捲多 30 元。'),
-   note:['用畫面外的口算做驗證。原味可頌是 600 減 250，鹽奶油捲是 500 減 180。如果原味少賣一個，排名會怎麼變？','Verify the two totals aloud. Plain croissants earn 600 less 250, rolls earn 500 less 180. What if we sell one fewer plain croissant?']
+   note:['用畫面外的口算做驗證。原味可頌是 600 減 250，鹽奶油捲是 500 減 180。如果原味少賣一個，排名會怎麼變？原味降到 275 元，鹽奶油捲以 320 元勝出。','Verify the two totals aloud. Plain croissants earn 600 less 250, rolls earn 500 less 180. What if we sell one fewer plain croissant? The plain tray drops to NT$275. Salted butter rolls win at NT$320.']
  },
  {
    html:en=>body(en?'When do almond croissants win?':'杏仁可頌要賣幾個，才值得改烤？',en?'Drag to change almond sales. Keep the plain croissant forecast at eight sales and NT$350.':'拖曳滑桿改變杏仁可頌的銷量。原味可頌維持賣出 8 個、留下 350 元的預估。',`<div class="bBench"><div class="bBox"><strong>${en?'7 sold':'售出 7 個'}</strong><input type="range" min="0" max="10" step="1" value="7" aria-label="${en?'Almond croissants sold':'杏仁可頌售出數量'}"><div><span>0</span><span>10</span></div></div><div class="bResult" role="status">${decision(7,en)}</div></div>`,en?'Almond contribution per tray is NT$95 × pastries sold − NT$440.':'杏仁可頌每盤貢獻 = 95 元 × 售出數量 − 440 元。'),
@@ -96,7 +96,7 @@ export default {
    }
  },
  {
-   html:en=>`<img class="bClose" alt="${en?'Fresh croissants in the oven':'烤箱裡的可頌'}" src="assets/bakery-1731406499714-039ee423348e.webp"><div class="bEnd"><h2>${en?'Go with plain croissants':'今晚烤原味可頌'}</h2><p>${en?'The current forecast leaves NT$350. Check almond preorders before the tray goes in.':'照目前預估，原味可頌能留下 350 元。送進烤箱前，再確認杏仁可頌的預訂量。'}</p><p>${en?'If almond orders reach nine, switch. That batch would leave NT$415.':'杏仁可頌若接到 9 個訂單，就改烤杏仁，這盤至少能留下 415 元。'}</p></div>`,
+   html:en=>`<img class="bClose" alt="${en?'Fresh croissants in the oven':'烤箱裡的可頌'}" src="assets/bakery-1731406499714-039ee423348e.webp"><div class="bEnd"><h2>${en?'Go with plain croissants':'今晚烤原味可頌'}</h2><p>${en?'The current forecast leaves NT$350. Check almond preorders before the tray goes in.':'照目前預估，原味可頌能留下 350 元。送進烤箱前，再確認杏仁可頌的預訂量。'}</p><p>${en?'Switch if at least nine almond croissants are preordered. With pickup, they leave at least NT$415.':'杏仁可頌若有 9 個預訂，就改烤杏仁。只要如期取貨，至少能留下 415 元。'}</p></div>`,
    note:['前提是原味銷量預估與各項成本不變。打烊時記下實售數和剩餘量，隔天再檢查預估偏差。','The decision assumes the plain croissant forecast and costs hold. Record sales and leftovers at closing and revisit the estimates tomorrow.'],
    sources:[['Claudio Springolo / Unsplash','https://unsplash.com/photos/a-bunch-of-croissants-that-are-on-a-tray-8iOEA-31YaU']]
  }

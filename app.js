@@ -1,3 +1,4 @@
+import {attachReader, smallScreen} from './reader.js'
 import lesson from './decks/lesson.js'
 import orbit from './decks/orbit.js'
 import jazz from './decks/jazz.js'
@@ -47,6 +48,29 @@ function clearArea(el){
 function mount(el,d,i){
  const cleanup=d.slides[i].mount?.(el,en)
  return typeof cleanup==='function'?cleanup:()=>{}
+}
+// Retain each exercise within this viewing session. Audio always needs a fresh gesture.
+const exercises=new Map()
+function remember(){
+ const canvas=$('.stage .slide',viewer)
+ if(!canvas)return
+ const key=canvas.classList[1]+'/'+canvas.parentNode.dataset.i
+ const buttons=$$('button',canvas)
+ exercises.set(key,{
+  ranges:$$('input[type=range]',canvas).map(i=>i.value),
+  chosen:buttons.flatMap((b,i)=>b.matches('[aria-pressed=true],[aria-expanded=true]')&&!b.matches('.jPlay,[data-sample],.lTry button')?[i]:[])
+ })
+}
+function restore(canvas,key){
+ const state=exercises.get(key)
+ if(!state)return
+ $$('input[type=range]',canvas).forEach((range,i)=>{
+  if(state.ranges[i]!==undefined&&range.value!==state.ranges[i]){
+   range.value=state.ranges[i];range.dispatchEvent(new Event('input',{bubbles:true}))
+  }
+ })
+ const buttons=$$('button',canvas)
+ for(const i of state.chosen)if(buttons[i]?.matches('[aria-pressed=false],[aria-expanded=false]'))buttons[i].click()
 }
 function langSwitch(){
  en=!en
@@ -157,7 +181,7 @@ function open(id,n){
  const d=decks.find(d=>d.id===id)
  if(!d)return closeViewer()
  if(!viewer.open){
-  initialScroll=scrollY;returnFocus=document.activeElement;notes=matchMedia("(max-width:760px) and (orientation:portrait)").matches
+  initialScroll=scrollY;returnFocus=document.activeElement;notes=smallScreen.matches
   document.body.classList.add('watching')
   viewer.showModal()
  }
@@ -171,6 +195,7 @@ function closeViewer(){
  active();active=()=>{}
  clearArea(viewer)
  if(document.fullscreenElement)document.exitFullscreen().catch(()=>{})
+ exercises.clear()
  viewer.close();viewer.innerHTML=''
  document.body.classList.remove('watching')
  document.title='KYStr / '+s('簡報作品集','Slide portfolio')
@@ -190,6 +215,7 @@ function change(i){
  page=i;display()
 }
 function display(){
+ remember()
  active();active=()=>{}
  clearArea(viewer)
  const focusBefore=document.activeElement?.dataset?.do
@@ -198,12 +224,12 @@ function display(){
  viewer.className=(notes&&!index?'noted ':'')+(index?'overview ':'')+(document.fullscreenElement?'wide':'')
  viewer.innerHTML=`
    <div class="viewerHead">
-    <button class="toWorks" data-do="exit">${icon('left')}<span>${s('作品集','Portfolio')}</span></button>
+    <button aria-label="${s('返回作品集','Back to portfolio')}" class="toWorks" data-do="exit">${icon('left')}<span>${s('作品集','Portfolio')}</span></button>
     <div id="deckTitle">${pick(d.title)}</div>
     <div class="viewerBtns">${lang()}${tool('link',s('複製本頁連結','Copy slide link'),'copy')}${tool('x',s('關閉','Close'),'exit')}</div>
    </div>
    ${index?`<div class="film">${d.slides.map((slide,i)=>`<a href="#${d.id}/${i+1}" data-page="${i}" aria-current="${page===i}">${art(d,i)}<span>${num(i+1)}</span></a>`).join('')}</div>`:`<div class="stage">${art(d,page)}</div>`}
-   ${notes&&!index?`<aside><h2>${s('講者筆記','Speaker notes')}</h2><p>${pick(slide.note)}</p>${slide.sources?.length?`<h3>${s('資料與素材來源','Sources and credits')}</h3>${slide.sources.map(([label,url])=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${Array.isArray(label)?pick(label):label} ${icon('launch')}</a>`).join('')}`:''}<div class="about"><h3>${s('關於這套簡報','About this deck')}</h3><p>${pick(d.desc)}</p></div></aside>`:''}
+   ${!index?`<aside><section class="reader" aria-label="${s('投影片閱讀與操作','Slide text and controls')}"></section><h2>${s('講者筆記','Speaker notes')}</h2><p>${pick(slide.note)}</p>${slide.sources?.length?`<h3>${s('資料與素材來源','Sources and credits')}</h3>${slide.sources.map(([label,url])=>`<a href="${url}" target="_blank" rel="noopener noreferrer">${Array.isArray(label)?pick(label):label} ${icon('launch')}</a>`).join('')}`:''}<div class="about"><h3>${s('關於這套簡報','About this deck')}</h3><p>${pick(d.desc)}</p></div></aside>`:''}
    <div class="control">
     <div>${tool('grid',s('縮圖總覽','Slide overview'),'index',`aria-pressed="${index}"`)}
      <button class="notesBtn" data-do="notes" aria-pressed="${notes&&!index}">${icon('note')} ${s('講者筆記','Notes')}${slide.sources?.length?'<i></i>':''}</button></div>
@@ -222,7 +248,11 @@ function display(){
   $('.film [aria-current=true]').scrollIntoView({block:'nearest'})
  }else{
   scaleAll(viewer,false)
-  active=mount($('.stage .slide'),d,page)
+  const canvas=$('.stage .slide')
+  const stop=mount(canvas,d,page)
+  restore(canvas,d.id+'/'+page)
+  const disconnect=attachReader(canvas,$('.reader',viewer),en)
+  active=()=>{disconnect();stop()}
   swipe($('.stage'),dir=>change(page+dir))
   const focus=focusBefore&&$('[data-do="'+focusBefore+'"]',viewer)
   if(focus&&!focus.disabled)focus.focus({preventScroll:true})
@@ -248,7 +278,12 @@ const actions={
  lang:langSwitch,back:()=>setFeature(sel-1),forward:()=>setFeature(sel+1),
  grid:()=>setView(false),list:()=>setView(true),
  prev:()=>change(page-1),next,exit,
- notes:()=>{notes=index||!notes;index=false;display()},
+ notes:()=>{
+  if(index){notes=true;index=false;display();return}
+  notes=!notes
+  viewer.classList.toggle('noted',notes)
+  $('.notesBtn',viewer).setAttribute('aria-pressed',String(notes))
+ },
  index:()=>{index=!index;display()},
  full:async()=>{
   try{if(document.fullscreenElement)await document.exitFullscreen();else await document.documentElement.requestFullscreen()}
@@ -282,14 +317,19 @@ document.addEventListener('fullscreenchange',()=>{
 })
 viewer.addEventListener('cancel',e=>{e.preventDefault();if(index){index=false;display()}else exit()})
 window.addEventListener('keydown',e=>{
- if(!viewer.open||e.altKey||e.ctrlKey||e.metaKey||e.target.closest('input,textarea,select,[contenteditable=true],.slide button,[role=slider]'))return
+ if(!viewer.open||e.defaultPrevented||e.isComposing||e.altKey||e.ctrlKey||e.metaKey)return
+ if(e.target.closest('input,textarea,select,[contenteditable=true],[role=slider]')){
+  if(e.key==='Escape'){e.preventDefault();e.target.blur()}
+  if(!['PageDown','PageUp'].includes(e.key))return
+ }
  if(e.key===' '&&e.target.closest('button,a'))return
  const keys={ArrowRight:()=>change(page+1),ArrowLeft:actions.prev,PageDown:()=>change(page+1),PageUp:actions.prev,' ':()=>change(page+1),Home:()=>change(0),End:()=>change(deck.slides.length-1),n:actions.notes,f:actions.full,g:actions.index}
  if(Object.hasOwn(keys,e.key)){e.preventDefault();keys[e.key]()}
+})
+smallScreen.addEventListener('change',e=>{
+ if(viewer.open&&!index&&notes!==e.matches)actions.notes()
 })
 window.addEventListener('hashchange',navigate)
 render()
 navigate()
 if(!viewer.open&&['#class','#work'].includes(location.hash))$(location.hash).scrollIntoView()
-
-

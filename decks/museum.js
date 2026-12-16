@@ -36,7 +36,8 @@ const css=`
 .museum .mAudio p{margin-top:42px}
 .museum .mSamples{display:flex;gap:22px;margin-top:56px}
 .museum .mPage button{cursor:pointer;background:transparent;color:inherit;font:inherit;font-size:26px;padding:13px 22px;border:1px solid #687070;border-radius:0}
-.museum .mPage button:hover,.museum .mPage button[aria-pressed=true]{color:#f5f4eb;background:#25373d}
+.museum .mPage button:hover{outline:2px solid #25373d;outline-offset:4px}
+.museum .mPage button[aria-pressed=true]{color:#f5f4eb;background:#25373d}
 .museum .mPage button:focus-visible{outline:3px solid #36747d;outline-offset:4px}
 .museum .mAudio .mCaption{margin-top:18px;font-size:22px;line-height:1.5}
 .museum .mDark{background:#151e24;color:#e4e6df}
@@ -71,7 +72,7 @@ function listen(el,en){
   function stop(){
     clearTimeout(end)
     if(ctx){ctx.close().catch(()=>{});ctx=undefined}
-    samples.forEach(b=>b.setAttribute('aria-pressed','false'))
+    samples.forEach(b=>{b.setAttribute('aria-pressed','false');b.textContent=b.textContent.replace('■','▷')})
   }
   const play=async event=>{
     const btn=event.currentTarget
@@ -79,10 +80,11 @@ function listen(el,en){
     stop()
     if(active)return
     caption.textContent=tin?(en?'Metal rings briefly after each drop.':'雨滴落在鐵皮上，撞擊後還有一小段餘音。'):(en?'Each drop makes a short, soft tap.':'落在傘布上的雨滴，聲音短而輕。')
-    if(!window.AudioContext)return
+    if(!window.AudioContext){caption.textContent=en?'Audio unavailable. Metal rings, fabric makes a short tap.':'聲音無法播放。鐵皮有餘音，傘布短而輕。';return}
     const sound=ctx=new AudioContext()
     btn.setAttribute('aria-pressed','true')
-    try{await sound.resume()}catch{stop();return}
+    btn.textContent=btn.textContent.replace('▷','■')
+    try{await sound.resume()}catch{if(ctx===sound){stop();caption.textContent=en?'Playback paused. Try again.':'無法播放，請再試一次。'}return}
     if(sound!==ctx)return
     const master=sound.createGain()
     master.gain.value=.26
@@ -118,12 +120,16 @@ function listen(el,en){
   samples.forEach(b=>b.addEventListener('click',play))
   return ()=>{stop();samples.forEach(b=>b.removeEventListener('click',play))}
 }
-function ripple(el){
+function ripple(el,en){
+  let next=.38
+  const status=el.querySelector('.mPosition')
   const pane=el.querySelector('.mPuddle')
   const timers=new Set()
   function drop(e){
     const box=pane.getBoundingClientRect()
-    const x=e.detail?(e.clientX-box.left)/box.width:.5
+    const x=e.detail?(e.clientX-box.left)/box.width:next
+    next=x<.5?.62:.38
+    status.textContent=x<.5?(en?'Ripple on the left':'水紋從左側散開'):(en?'Ripple on the right':'水紋從右側散開')
     const y=e.detail?(e.clientY-box.top)/box.height:.5
     const reduce=matchMedia('(prefers-reduced-motion:reduce)').matches
     for(let i=0;i<(reduce?1:3);i++){
@@ -160,12 +166,12 @@ export default {
       sources:credit(5)
     },
     {
-      html:en=>page(en,'mAudio',`${photo(1,en?'Rain on a translucent roof':'落在透光屋頂上的雨水')}<article>${room(en,1)}
+      html:en=>page(en,'mAudio',`${photo(1,en?'Raindrops on glass':'玻璃上的雨滴')}<article>${room(en,1)}
         <h2>${en?'Under the eaves':'簷下'}</h2>
         <p>${en?'Two speakers play the same rhythm. Walk from the metal roof to the umbrella and listen for the sound that lingers.':'兩座喇叭播放同一段落雨的節奏。從鐵皮屋簷走到傘下，哪裡的雨聲拖得比較長？'}</p>
         <div class="mSamples"><button type="button" data-sample="tin" aria-pressed="false">▷　${en?'Metal roof':'鐵皮屋簷'}</button>
         <button type="button" data-sample="cloth" aria-pressed="false">▷　${en?'Umbrella':'傘布'}</button></div>
-        <p class="mCaption" aria-live="polite">${en?'Choose a five-second sound study. Tap again to stop.':'點選試聽五秒合成音效，再按一次可停止。'}</p></article>`),
+        <p class="mCaption" aria-live="polite">${en?'Play a five-second synthesized sample. Tap again to stop.':'點選試聽五秒合成音效，再按一次可停止。'}</p></article>`),
       mount:listen,
       note:['先播兩段合成音效，請觀眾模仿最後一滴的聲音。正式展出時，會以兩種材質的實地錄音替換，並附上聲音描述。','Play both sketches. Ask visitors to imitate the final drop. For the installation, replace the sketches with field recordings and provide written sound descriptions.'],
       sources:credit(1)
@@ -174,7 +180,7 @@ export default {
       html:en=>page(en,'mDark',`<button type="button" class="mPuddle" aria-label="${en?'Make ripples':'點出一圈漣漪'}">${photo(6,'')}</button><article>${room(en,2)}
         <h2>${en?'A shallow puddle':'淺水窪'}</h2>
         <p>${en?'A projector casts a pool of light on a dry floor. Every footstep sends a ripple toward the next visitor.':'投影機在乾燥的地面映出一灘水。觀眾每走一步，就有一圈漣漪朝身旁的人散開。'}</p>
-        <p class="mCaption">${en?'Tap the photograph in two places. Watch the circles meet.':'在照片上連點兩處，看看兩圈水紋在哪裡相遇。'}</p></article>`),
+        <p class="mCaption">${en?'Tap the photograph in two places. Watch the circles meet.':'在照片上連點兩處，看看兩圈水紋在哪裡相遇。'}</p><div class="mPosition" role="status" style="margin-top:16px;font-size:20px"></div></article>`),
       mount:ripple,
       note:['請兩位觀眾各選一個落點，再依序點擊照片。展場另設手部感應區，坐著也能觸發相同的投影。','Ask two people to choose different points on the picture. The proposed installation also includes a hand sensor so seated visitors can trigger the projection.'],
       sources:credit(6)
@@ -197,7 +203,7 @@ export default {
     },
     {
       html:en=>page(en,'mPilot',`<div class="mRoom">${en?'Proposed pilot':'試展計畫'}</div>
-        <h2>${en?'Can visitors find their way by sound?':'只靠聲音，觀眾找得到下一間嗎？'}</h2>
+        <h2>${en?'Can visitors find the puddle on their own?':'觀眾能自己找到水窪嗎？'}</h2>
         <p><span>${en?'Set up':'搭建'}</span><span>${en?'Test one corner with two speakers and a projected puddle.':'用兩座喇叭和一台投影機，在轉角搭出簷下與水窪。'}</span></p>
         <p><span>${en?'Observe':'觀察'}</span><span>${en?'Invite six visitors in one at a time. Note where they stop and whether they find the puddle on their own.':'邀請六位觀眾逐一入場，記下他們在哪裡停步、能否自行找到水窪。'}</span></p>
         <p><span>${en?'Adjust':'調整'}</span><span>${en?'If people miss the turn, move the light closer and repeat the walk with new visitors.':'若有人錯過轉角，把投影光往入口移，再邀請新觀眾試走。'}</span></p>`),

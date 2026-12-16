@@ -40,18 +40,20 @@ const sheet = (angle, w=750, depth=390, yaw=24, elevation=41, marks=false) => {
   return `<svg class="pleat" viewBox="0 0 800 628" aria-hidden="true"><defs>${defs.join('')}</defs>${paths.join('')}</svg>`
 }
 function profile(a, showAngles=false){
-  const d=680/8, x=d*cos(a), h=d*sin(a)
+  const d=680/8, x=d*cos(a), h=d*sin(a), radius=Math.min(35,x*.8)
   const y=110+h/2
   const path=Array.from({length:9},(_,i)=>[360+(i-4)*x,y-i%2*h])
   return `<svg viewBox="0 0 720 238" aria-hidden="true"><path d="M20 ${y}H700" fill="none" stroke="currentColor" stroke-width="1.5" opacity=".55" stroke-dasharray="5 7"/>
     <polyline fill="none" stroke="currentColor" stroke-width="6" points="${path.join(' ')}"/>
-    ${showAngles ? `<path d="M${360-4*x+35} ${y}a35 35 0 0 0 ${35*(cos(a)-1)} ${-35*sin(a)}" fill="none" stroke="#ff6736" stroke-width="4"/>
+    ${showAngles ? `<path d="M${360-3*x} ${y-h}V${y}" stroke="#d34219" stroke-width="2.5" stroke-dasharray="4 3" fill="none"/>
+      <path d="M${360-4*x} ${y}h${x}" stroke="#ed5422" stroke-width="6" fill="none"/>
+      <path d="M${360-4*x+radius} ${y}a${radius} ${radius} 0 0 0 ${radius*(cos(a)-1)} ${-radius*sin(a)}" fill="none" stroke="#ff6736" stroke-width="4"/>
       <text x="${360-4*x+29}" y="${y+24}" fill="#dc4314" font-size="24">θ</text>` : ''}
     <path fill="none" stroke="currentColor" stroke-width="2" d="M${360-4*x} 182v20m0-10h${8*x}m0-10v20"/>
     <text x="360" y="230" fill="currentColor" text-anchor="middle" font-size="26">${length(a)} cm</text>
   </svg>`
 }
-const range=(en,initial,lo,hi)=>`<div class="fDial"><div><span>${en?'Panel tilt':'紙面傾角'} θ</span><output>${initial}°</output></div><input type="range" min="${lo}" max="${hi}" step="1" value="${initial}" aria-label="${en?'Panel tilt in degrees':'紙面傾角（度）'}"/><div><small>${lo}°</small><small>${hi}°</small></div></div>`
+const range=(en,initial,lo,hi)=>`<div class="fDial"><div><span>${en?'Panel tilt':'紙面傾角'} θ</span><output>${initial}°</output></div><input type="range" min="${lo}" max="${hi}" step="1" value="${initial}" aria-label="${en?'Panel tilt in degrees':'紙面傾角（度）'}"/><div><small data-min>${lo}°</small><small>${hi}°</small></div></div>`
 function mountSlider(el){
   const slider=el.querySelector('input')
   const update=()=>{
@@ -203,8 +205,8 @@ export default {
     },
     {
       html:en=>`<div class="fPage fLight fLast"><h2>${en?'Can you fold the paper to half its length?':'換你動手，把紙摺到原長的一半'}</h2>${sheet(60,878,420,17,49)}
-        <p>${en?'Mark two points on the table, 12 cm apart. Set one end of the paper on each mark.':'在桌上標出相距 12 公分的兩點，把紙的兩端放在記號上。'}</p>
-        <p>${en?'Make each fold the same height. What shape do you see under each peak?':'把每個山峰調到一樣高。從側面看，每座山底下是什麼形狀？'}</p><strong>24 cos 60°<br>= 12 cm</strong></div>`,
+        <p>${en?'Mark two points on the table, 12&nbsp;cm apart. Set one end of the paper on each mark.':'在桌上標出相距 12 公分的兩點，把紙的兩端放在記號上。'}</p>
+        <p>${en?'Keep the valleys on the table and the peaks level. What shape do you see under each peak?':'谷底貼桌，山峰一樣高。從側面看，每座山底下是什麼形狀？'}</p><strong>24 cos 60°<br>= 12 cm</strong></div>`,
       note:['確認所有谷底都貼著桌面，而且相鄰谷底等距。每座山的兩腰各 3 公分，底邊長 1.5 × 2，也等於 3 公分，所以是正三角形。','Check that all valleys touch the table and are evenly spaced. Each peak has two 3 cm sides. Its base is twice 1.5 cm, so all three sides are equal.'],
       sources:[trig]
     }

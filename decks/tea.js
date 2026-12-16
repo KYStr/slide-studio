@@ -34,7 +34,7 @@ export default {
 .tea .te-photo{display:block;position:absolute;top:0;left:0;width:760px;height:720px;object-fit:cover}
 .tea .te-side{position:absolute;top:0;bottom:0;left:77px;width:480px;display:flex;flex-direction:column;align-items:flex-start;justify-content:center;gap:31px}
 .tea .te-top{font-size:21px;letter-spacing:.1em;color:#90482b}
-.tea .te-notes{font-size:22px;color:#67746a;line-height:1.6}
+.tea .te-notes{font-size:22px;color:#58675e;line-height:1.6}
 .tea .te-row{display:flex;align-items:center;justify-content:space-between;gap:25px;line-height:1.45;border-top:1px solid #a7b0a3;padding:19px 0;font-size:24px}
 .tea .te-row strong{font-weight:400;letter-spacing:.01em;font-size:29px}
 .tea .te-center{position:absolute;inset:65px 88px;text-align:center}
@@ -61,7 +61,7 @@ export default {
   note:['請大家分開描述水色、香氣與口感。茶改場以花香與滑潤描述這款茶，若學員聯想到別的東西，也請他說出對照物。','Ask for separate observations about color, aroma and texture. The published profile mentions flowers and smoothness. Welcome a different impression if the student can name a reference.'],sources:[baozhong,flavor,...cup]
  },
  {
-  html:en=>`${shot('meiren',en?'Dry Oriental Beauty leaves':'東方美人茶的乾茶','width:627px;left:38px;object-fit:contain;mix-blend-mode:multiply')}${side(en?'Cup B':'乙盞',en?'Oriental Beauty':'東方美人茶',en?'Look for orange and red in the bowl. Smell the wet leaves. Does the sweetness remind you of honey or of ripe fruit?':'再看第二碗，茶湯轉為橙紅色。靠近葉底聞一聞，這股甜香讓你想到蜂蜜，還是熟透的水果？',`<div class="te-notes">${en?'The young leaves bear marks from tea green leafhoppers. A careful sequence of processing steps brings out the aroma.':'茶小綠葉蟬吸食過的嫩芽，經過萎凋與攪拌等製程，發展出特有的香氣。'}</div>`,'left:704px;width:496px')}`,
+  html:en=>`${shot('meiren',en?'Dry Oriental Beauty leaves':'東方美人茶的乾茶','width:627px;left:38px;object-fit:contain;mix-blend-mode:multiply')}${side(en?'Cup B':'乙盞',en?'Oriental Beauty':'東方美人茶',en?'Notice the amber-red color. Do you smell honey or ripe fruit? Take a sip. Does it feel fuller than Cup A?':'茶湯轉為橙紅色。聞聞看，像蜂蜜還是熟果？啜一口，和甲盞比，口感更醇厚嗎？',`<div class="te-notes">${en?'The young leaves bear marks from tea green leafhoppers. Withering and tossing help develop the aroma.':'茶小綠葉蟬吸食過的嫩芽，經過萎凋與攪拌等製程，發展出特有的香氣。'}</div>`,'left:704px;width:496px')}`,
   note:['提醒學員聞到蜜香和舌頭感受到甜味是兩件事。讓同桌的人各說一種熟果，並具體描述它在什麼成熟程度時最相似。','Distinguish the aroma of honey from sweetness on the tongue. Ask partners to name a specific fruit and describe the stage of ripeness that comes closest.'],sources:[beauty,...leaf]
  },
  {
@@ -70,7 +70,7 @@ export default {
   note:['給學員半分鐘，先各自記錄。選項是用來練習的詞彙，真實品飲可以換成自己的詞。試著只改一個詞，聽聽句子帶給人的印象有何不同。','Allow half a minute of individual work. These are practice words. Invite students to substitute their own and listen for how a single change affects the description.'],sources:[flavor]
  },
  {
-  html:en=>`<div class="te-center" style="inset:0;background:#183d30;color:#f6f2dc;padding:89px 88px"><div style="font-size:22px;letter-spacing:.17em;color:#d9ca9e">${en?'Blind tasting':'盲飲練習'}</div><h2 style="color:#fff9e9;font-size:55px;letter-spacing:.015em;margin:45px 0 25px">${en?'Which cup would you choose?':'你猜，是哪一盞？'}</h2><p style="font-size:32px;color:#fff9e9">${en?'“An amber-red cup, ripe fruit on the nose and a full body.”':'「茶湯橙紅，聞到熟果的甜香，入口醇厚。」'}</p><button class="te-choice" type="button" style="margin-top:47px;color:#ebd393;border-bottom:1px solid currentColor" aria-expanded="false">${en?'Show the likely match':'揭曉茶名'}</button><p class="te-tip" style="color:#f9efd2;font-size:26px;margin:37px auto 0;max-width:870px">${en?'Oriental Beauty is the closer match. Swap cups with a partner and see which details help them identify yours.':'較接近東方美人茶。現在換你念出筆記，讓同桌的人找出對應的茶湯。'}</p></div>`,
+  html:en=>`<div class="te-center" style="inset:0;background:#183d30;color:#f6f2dc;padding:89px 88px"><div style="font-size:22px;letter-spacing:.17em;color:#d9ca9e">${en?'Blind tasting':'盲飲練習'}</div><h2 style="color:#fff9e9;font-size:55px;letter-spacing:.015em;margin:45px 0 25px">${en?'Which tea fits this note?':'你猜，是哪一盞？'}</h2><p style="font-size:32px;color:#fff9e9">${en?'“An amber-red cup, ripe fruit on the nose and a full body.”':'「茶湯橙紅，聞到熟果的甜香，入口醇厚。」'}</p><button class="te-choice" type="button" style="margin-top:47px;color:#ebd393;border-bottom:1px solid currentColor" aria-expanded="false">${en?'Show the likely match':'揭曉茶名'}</button><p aria-live="polite" class="te-tip" style="color:#f9efd2;font-size:26px;margin:37px auto 0;max-width:870px">${en?'Amber red and ripe fruit point to Cup B, Oriental Beauty. Now read your note aloud. Can your partner identify the tea?':'橙紅水色和熟果香都指向乙盞的東方美人茶。換你念出筆記，讓同桌的人找出對應的茶湯。'}</p></div>`,
   mount(el,en){const b=el.querySelector('button'),p=el.querySelector('.te-tip');const toggle=()=>{const on=p.classList.toggle('te-open');b.setAttribute('aria-expanded',String(on));b.textContent=on?(en?'Hide the name':'收起答案'):(en?'Show the likely match':'揭曉茶名')};b.addEventListener('click',toggle);return ()=>b.removeEventListener('click',toggle)},
   note:['這道題只比較課堂上的兩款茶。先請學員說出推理依據再揭曉。能讓同桌的人分辨出兩杯，就完成今天的練習。','Limit the exercise to the two teas in class. Ask for the evidence behind each guess before revealing the answer. The goal is a note that helps someone else tell the cups apart.'],sources:[baozhong,beauty,flavor]
  }
